@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Deadline — AI PowerPoint Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #F4600C;
+      --orange-light: #FF7A2F;
+      --black: #0E0E0E;
+      --charcoal: #1A1A1A;
+      --mid: #4A4A4A;
+      --muted: #9A9A9A;
+      --border: #E8E8E8;
+      --white: #FAFAFA;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--white);
+      color: var(--black);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center;
+      padding: 0 3rem;
+      height: 64px;
+      background: rgba(250,250,250,0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      gap: 1.5rem;
+    }
+
+    .nav-logo {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--black);
+      letter-spacing: 0.08em;
+      line-height: 1;
+    }
+
+    .nav-logo span { color: var(--orange); }
+
+    .nav-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+    }
+
+    .nav-tag {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    /* HERO */
+    .hero {
+      padding: 140px 3rem 80px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--orange);
+    }
+
+    h1 {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--black);
+      margin-bottom: 1.25rem;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--orange);
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--mid);
+      font-weight: 300;
+      line-height: 1.7;
+      max-width: 520px;
+    }
+
+    /* DIVIDER */
+    .section-divider {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 3rem;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* FORM */
+    .form-section {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 64px 3rem 100px;
+    }
+
+    .form-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 0.6rem;
+    }
+
+    .prompt-wrap { margin-bottom: 2.5rem; }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 1.25rem 1.5rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      color: var(--black);
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.6;
+    }
+
+    textarea::placeholder { color: #C0C0C0; }
+    textarea:focus { border-color: var(--orange); }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .control-group { display: flex; flex-direction: column; }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 0.85rem 2.5rem 0.85rem 1.1rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      color: var(--black);
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A9A9A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 1rem center;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    select:focus { border-color: var(--orange); }
+
+    .btn-generate {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 2.25rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #fff;
+      background: var(--orange);
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-generate:hover { background: var(--orange-light); transform: translateY(-1px); }
+    .btn-generate:active { transform: translateY(0); }
+    .btn-generate:disabled { background: #E0E0E0; color: #aaa; cursor: not-allowed; transform: none; }
+
+    .btn-arrow { width: 18px; height: 18px; transition: transform 0.2s; }
+    .btn-generate:hover .btn-arrow { transform: translateX(3px); }
+
+    #status {
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--mid);
+      min-height: 1.4em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--orange);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .status-success { color: #16a34a; }
+    .status-error { color: #dc2626; }
+
+    /* FOOTER */
+    footer {
+      padding: 2rem 3rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .footer-logo {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--black);
+      letter-spacing: 0.08em;
+    }
+
+    .footer-logo span { color: var(--orange); }
+
+    .footer-copy { font-size: 0.78rem; color: var(--muted); }
+
+    /* LOADING OVERLAY */
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(14,14,14,0.6);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #loading-overlay.active { display: flex; }
+
+    .loading-box {
+      background: #fff;
+      border-radius: 6px;
+      padding: 2.5rem 3rem;
+      text-align: center;
+      max-width: 320px;
+    }
+
+    .loading-icon {
+      width: 48px; height: 48px;
+      border: 3px solid var(--border);
+      border-top-color: var(--orange);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1.25rem;
+    }
+
+    .loading-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 0.4rem;
+    }
+
+    .loading-sub { font-size: 0.85rem; color: var(--muted); font-weight: 300; }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      nav { padding: 0 1.5rem; }
+      .hero { padding: 120px 1.5rem 60px; }
+      .form-section { padding: 48px 1.5rem 80px; }
+      .controls-row { grid-template-columns: 1fr; }
+      footer { padding: 1.5rem; flex-direction: column; gap: 0.75rem; text-align: center; }
+      .section-divider { padding: 0 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">DEAD<span>LINE</span></div>
+    <div class="nav-divider"></div>
+    <div class="nav-tag">AI PowerPoint Generator</div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">Powered by AI</div>
+    <h1>Your deck,<br/><em>on demand.</em></h1>
+    <p class="hero-sub">Describe what you need. Deadline builds a polished PowerPoint and downloads it instantly.</p>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <section class="form-section">
+    <div class="prompt-wrap">
+      <label class="form-label" for="prompt">What's your PowerPoint about?</label>
+      <textarea id="prompt" placeholder="e.g. A quarterly business review for a SaaS startup covering growth metrics, team highlights, and Q4 goals..."></textarea>
+    </div>
+
+    <div class="controls-row">
+      <div class="control-group">
+        <label class="form-label" for="colorScheme">Slide colour</label>
+        <select id="colorScheme">
+          <option value="black" selected>Black</option>
+          <option value="blue">Navy Blue</option>
+          <option value="green">Forest Green</option>
+          <option value="red">Deep Red</option>
+          <option value="purple">Midnight Purple</option>
+          <option value="slate">Slate Grey</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label class="form-label" for="slideCount">Number of slides</label>
+        <select id="slideCount">
+          <option value="5" selected>5 slides</option>
+          <option value="6">6 slides</option>
+          <option value="7">7 slides</option>
+          <option value="8">8 slides</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-generate" id="generateBtn" onclick="handleGenerate()">
+      Generate & Download
+      <svg class="btn-arrow" viewBox="0 0 18 18" fill="none">
+        <path d="M3 9h12M9 3l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div id="status">
+      <div class="spinner" id="spinner"></div>
+      <span id="statusText"></span>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo">DEAD<span>LINE</span></div>
+    <div class="footer-copy">©2026 David Aluu</div>
+  </footer>
+
+  <div id="loading-overlay">
+    <div class="loading-box">
+      <div class="loading-icon"></div>
+      <div class="loading-title">Building your PowerPoint...</div>
+      <div class="loading-sub">This usually takes 30–60 seconds</div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:8000/generate';
+
+    function setStatus(msg, type = '') {
+      const el = document.getElementById('statusText');
+      const spinner = document.getElementById('spinner');
+      el.textContent = msg;
+      el.className = type ? `status-${type}` : '';
+      spinner.style.display = type === 'loading' ? 'block' : 'none';
+    }
+
+    function showOverlay(show) {
+      document.getElementById('loading-overlay').classList.toggle('active', show);
+    }
+
+    async function handleGenerate() {
+      const prompt = document.getElementById('prompt').value.trim();
+      const colorScheme = document.getElementById('colorScheme').value;
+      const slideCount = parseInt(document.getElementById('slideCount').value);
+      const btn = document.getElementById('generateBtn');
+
+      if (!prompt) { setStatus('Please enter a topic for your PowerPoint.', 'error'); return; }
+
+      btn.disabled = true;
+      showOverlay(true);
+      setStatus('Generating your PowerPoint...', 'loading');
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: prompt,
+            slide_count: slideCount,
+            color_scheme: colorScheme,
+          }),
+        });
+
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(err.detail || `Server error: ${response.status}`);
+        }
+
+        const disposition = response.headers.get('Content-Disposition') || '';
+        const nameMatch = disposition.match(/filename="(.+?)"/);
+        const filename = nameMatch ? nameMatch[1] : `deadline_${prompt.slice(0,30).replace(/[^a-z0-9]/gi,'_').toLowerCase()}.pptx`;
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        showOverlay(false);
+        setStatus('Your PowerPoint downloaded successfully.', 'success');
+      } catch(err) {
+        console.error(err);
+        showOverlay(false);
+        setStatus(`Something went wrong: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
