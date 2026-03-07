@@ -20,7 +20,6 @@ import re
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from openai import AsyncOpenAI
@@ -47,12 +46,7 @@ app = FastAPI(title="Deadline API", version="2.0.0")
 
 templates = Jinja2Templates(directory="templates")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Lock down to your frontend domain in production
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+
 
 # ── Request schema ─────────────────────────────────────────────────────────────
 
