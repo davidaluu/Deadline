@@ -6,7 +6,7 @@ Install dependencies:
     pip install fastapi uvicorn python-pptx openai python-multipart python-dotenv lxml
 
 Run:
-    uvicorn main:app --reload
+  uvicorn app:app --reload
 
 Add your OpenAI API key to a .env file:
     OPENAI_API_KEY=your_key_here

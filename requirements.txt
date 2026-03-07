@@ -5,3 +5,4 @@ openai==2.26.0
 python-multipart==0.0.22
 python-dotenv==1.2.2
 lxml===6.0.2
+jinja2==2.1.3
